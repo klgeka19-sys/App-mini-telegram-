@@ -1,154 +1,300 @@
 <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Анет — AI Ассистент</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>"
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+             body {
+         background: linear-gradient(180deg, #4361ee 0%, #3a0ca3 45%, #10121b 45.1%, #0b0d14 100%);
+         color: #ffffff;
+         min-height: 100vh;
+         max-width: 480px;
+         margin: 0 auto;
+         display: flex;
+         flex-direction: column;
+     }
 
-<html class="dark" lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Outfit:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary": "#dbfcff", "tertiary-fixed": "#e9ddff", "inverse-primary": "#006970", "on-secondary-fixed-variant": "#7c008e", "outline": "#849495", "surface-bright": "#373844", "tertiary-container": "#e1d2ff", "on-tertiary-container": "#6d3bd7", "primary-container": "#00f0ff", "on-surface-variant": "#b9cacb", "on-primary-fixed-variant": "#004f54", "on-primary": "#00363a", "on-secondary-container": "#ffd8fd", "outline-variant": "#3b494b", "on-tertiary-fixed": "#23005c", "on-surface": "#e1e1f0", "on-secondary-fixed": "#36003e", "surface-container": "#1d1f2a", "surface-dim": "#11131d", "surface-container-low": "#191b26", "background": "#11131d", "primary-fixed-dim": "#00dbe9", "surface-container-highest": "#32343f", "surface-container-high": "#282934", "inverse-on-surface": "#2e303b", "inverse-surface": "#e1e1f0", "secondary-fixed": "#ffd6fd", "on-tertiary": "#3c0091", "on-error": "#690005", "secondary-fixed-dim": "#fbabff", "on-secondary": "#580065", "surface-tint": "#00dbe9", "on-primary-fixed": "#002022", "surface-container-lowest": "#0c0e18", "primary-fixed": "#7df4ff", "error": "#ffb4ab", "tertiary": "#faf3ff", "secondary-container": "#ae05c6", "on-tertiary-fixed-variant": "#5516be", "on-error-container": "#ffdad6", "secondary": "#fbabff", "on-background": "#e1e1f0", "surface": "#11131d", "surface-variant": "#32343f", "tertiary-fixed-dim": "#d0bcff", "on-primary-container": "#006970", "error-container": "#93000a" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "gutter": "0.75rem", "space-lg": "1rem", "space-md": "0.75rem", "margin": "1rem", "space-xl": "1.5rem", "space-xs": "0.25rem" }, fontFamily: { "headline-lg": ["Space Grotesk"], "headline-sm": ["Space Grotesk"], "body-sm": ["Outfit"], "label-lg": ["JetBrains Mono"], "display-sm": ["Space Grotesk"], "label-md": ["JetBrains Mono"], "body-lg": ["Outfit"], "label-sm": ["JetBrains Mono"], "display-lg": ["Space Grotesk"], "body-md": ["Outfit"] }, fontSize: { "headline-lg": ["20px", { lineHeight: "28px", letterSpacing: "0em", fontWeight: "600" }], "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }], "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }], "label-lg": ["13px", { lineHeight: "18px", letterSpacing: "0.04em", fontWeight: "600" }], "display-sm": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }], "label-md": ["11px", { lineHeight: "16px", letterSpacing: "0.06em", fontWeight: "500" }], "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0.01em", fontWeight: "400" }], "label-sm": ["10px", { lineHeight: "14px", letterSpacing: "0.08em", fontWeight: "500" }], "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }] } } } }</script><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#11131d;color:#e1e1f0;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.6)]"><div class="h-14 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Anime Hub Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBceLoUe_9V4C6Xjd1JQwJnHZabj5Yen-1Ob9_D440oUzvJJzvE8xIeBasLi6XanPJnfK2AjtVAhMNgcAJAy3UGc0VH1YjwHPusnyYmrV5c_rk-H9nz1Hh0k7AQKPLkY5xXUqxWBRbOdBDfaUptTIxsl1WPir0p_ZRUWs3SKVQHozroS5-qBmhwx0smjduaNXGoZ7F1-6HzXZpl3nQNElcKI4pg7SgEB0qV_KxfZ5g"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">Characters</span><span class="font-label-sm text-label-sm text-primary-container tracking-wider uppercase mt-0.5">CYBER TELEGRAM DOCK</span></div></div><div class="flex items-center gap-space-xs"><div class="flex items-center h-8 px-space-sm rounded-full bg-surface-container-high/90 text-on-surface gap-space-xs"><span class="material-symbols-outlined text-[16px] text-primary-container">toll</span><span class="font-label-md text-label-md text-primary font-bold">1,250</span></div><button class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">more_vert</span></button><button class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-[20px]">close</span></button><img alt="Profile" class="w-8 h-8 rounded-full object-cover ml-space-xs" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCu1nb7ttMWx3aT-mwI2Z8Va2xq_twJSNtJgxDlTmk0DPlaRJW96mr3CGMewSEQ6nwL-SsELWs8Z1UiRxvZY1Ag_f5aQTl1YHN0J-dRo1lM3kOtqRuZm8o21UwUQt9agffU48UcHKMpL6g8wJCf0ZxMSJQxmyCk_5srKrmZ86u8qGxZvf0JsjXaFk7rZCI3rgECGUOH1JDNRHJ4yT2jHiR3t_I80v6a2TcaftnlPPQ"/></div></div></header><main class="flex flex-col relative w-full px-margin pt-14 pb-28 bg-surface min-h-screen"><div class="flex flex-col w-full gap-space-lg">
-<div class="flex items-center justify-between gap-space-sm p-space-md rounded-lg bg-surface-container-low/70 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
-<div class="flex items-center gap-space-sm min-w-0">
-<div class="relative flex-shrink-0">
-<img alt="User Avatar" class="w-12 h-12 rounded-full object-cover shadow-[0_0_12px_rgba(0,240,255,0.35)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCu1nb7ttMWx3aT-mwI2Z8Va2xq_twJSNtJgxDlTmk0DPlaRJW96mr3CGMewSEQ6nwL-SsELWs8Z1UiRxvZY1Ag_f5aQTl1YHN0J-dRo1lM3kOtqRuZm8o21UwUQt9agffU48UcHKMpL6g8wJCf0ZxMSJQxmyCk_5srKrmZ86u8qGxZvf0JsjXaFk7rZCI3rgECGUOH1JDNRHJ4yT2jHiR3t_I80v6a2TcaftnlPPQ"/>
-<span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-primary-container rounded-full shadow-[0_0_8px_#00f0ff]"></span>
-</div>
-<div class="flex flex-col min-w-0">
-<span class="font-headline-sm text-headline-sm text-on-surface truncate">Привет, Кайто!</span>
-<div class="flex items-center gap-1.5 mt-0.5">
-<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
-<span class="font-label-sm text-label-sm text-primary-container tracking-wide uppercase">Online • Синхронизирован</span>
-</div>
-</div>
-</div>
-<div class="flex items-center gap-space-xs flex-shrink-0">
-<div class="flex items-center bg-surface-container-high/90 px-space-sm py-1.5 rounded-full shadow-[0_0_12px_rgba(245,158,11,0.2)]">
-<span class="material-symbols-outlined text-[18px] text-amber-400 select-none" style="font-variation-settings: 'FILL' 1;">monetization_on</span>
-<span class="font-label-md text-label-md text-amber-300 font-bold ml-1">2,450</span>
-</div>
-<button class="flex items-center justify-center w-8 h-8 rounded-full bg-primary-container text-on-primary-container shadow-[0_0_12px_rgba(0,240,255,0.4)] hover:brightness-110 active:scale-95 transition-all">
-<span class="material-symbols-outlined text-[18px]">add</span>
-</button>
-</div>
-</div>
-<div class="flex items-center gap-space-sm overflow-x-auto pb-1 -mx-margin px-margin">
-<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-semibold whitespace-nowrap shadow-[0_0_16px_rgba(0,240,255,0.5)]">
-<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
-<span>Все персонажи</span>
-</button>
-<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low/80 text-on-surface-variant font-label-md text-label-md whitespace-nowrap hover:text-on-surface active:scale-95 transition-colors">
-<span class="material-symbols-outlined text-[16px]">precision_manufacturing</span>
-<span>Sci-Fi / Меха</span>
-</button>
-<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low/80 text-on-surface-variant font-label-md text-label-md whitespace-nowrap hover:text-on-surface active:scale-95 transition-colors">
-<span class="material-symbols-outlined text-[16px]">magic_button</span>
-<span>Фэнтези</span>
-</button>
-<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low/80 text-on-surface-variant font-label-md text-label-md whitespace-nowrap hover:text-on-surface active:scale-95 transition-colors">
-<span class="material-symbols-outlined text-[16px]">psychology</span>
-<span>Тайны</span>
-</button>
-</div>
-<div class="flex items-center justify-between pt-1">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[20px] text-primary-container">groups</span>
-<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Доступные персонажи</h2>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">2 онлайн</span>
-</div>
-<div class="flex flex-col gap-space-lg">
-<div class="relative overflow-hidden rounded-xl bg-surface-container-low/90 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.6),0_0_20px_rgba(0,240,255,0.15)] flex flex-col">
-<div class="relative w-full h-80 overflow-hidden">
-<img alt="Шин Нодзэн" class="w-full h-full object-cover object-top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBy2CJ8KliywpY263FeDJX8bYD49URTvlEeiIBF4KxZMZNMNhaNFV_96iLEGBWtvfi7ZP_5snoPSI09RGkFKvPFqmeRma53L3tVh_RbGLcud4ds8vlcERMCfDAVsNdxC5msEwxYWUr2TgIhPNrr_uGRs_FCx4YPs0W3I-Ie4x6_KhvIdxG361FM6-f0jqvSMtHW2iqyJVpustmk0qVHZxSu1L-ptt4VQ5FkXgttsw"/>
-<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/40 to-transparent"></div>
-<div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-<div class="flex items-center gap-1.5 flex-wrap">
-<span class="px-2.5 py-1 rounded-full bg-red-500/20 text-red-300 font-label-sm text-label-sm backdrop-blur-md flex items-center gap-1">
-<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
-              Популярный
-            </span>
-<span class="px-2.5 py-1 rounded-full bg-surface-container-high/80 text-on-surface-variant font-label-sm text-label-sm backdrop-blur-md">
-              Тактик &amp; Меха
-            </span>
-</div>
-<span class="px-2.5 py-1 rounded-full bg-primary-container/20 text-primary-container font-label-sm text-label-sm backdrop-blur-md flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
-            Online
-          </span>
-</div>
-</div>
-<div class="flex flex-col p-space-md -mt-10 relative z-10 gap-space-sm">
-<div class="flex flex-col">
-<h3 class="font-headline-lg text-headline-lg text-on-surface flex items-center gap-2">
-<span>Шин Нодзэн</span>
-<span class="font-label-sm text-label-sm text-primary-container font-normal">SHIN</span>
-</h3>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Капитан отряда «Остриё Копья»</span>
-</div>
-<p class="font-body-md text-body-md text-on-surface/90 italic bg-surface-container/60 p-space-sm rounded-DEFAULT backdrop-blur-sm">
-          «Пока я жив, я не позволю тебе сдаться. Готов к вылазке?»
-        </p>
-<div class="flex flex-col gap-1.5 mt-1">
-<div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-primary-container">sync</span>
-              Синхронизация
-            </span>
-<span class="font-label-md text-label-md text-primary-container font-bold">94%</span>
-</div>
-<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
-<div class="h-full bg-primary-container rounded-full shadow-[0_0_8px_#00f0ff]" style="width: 94%;"></div>
-</div>
-</div>
-<button class="mt-2 w-full h-12 rounded-full bg-gradient-to-r from-primary-container via-cyan-400 to-blue-600 text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,240,255,0.45)] hover:brightness-110 active:scale-[0.98] transition-all">
-<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">forum</span>
-<span>Начать чат</span>
-</button>
-</div>
-</div>
-<div class="relative overflow-hidden rounded-xl bg-surface-container-low/90 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.6),0_0_20px_rgba(217,70,239,0.15)] flex flex-col">
-<div class="relative w-full h-80 overflow-hidden">
-<img alt="Владилена Миризе" class="w-full h-full object-cover object-top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADJko-UbPLid1icyytGtJhLRKO1C9fB4cfqjaaI-5M_YatUfVh3wIz4J1NsiL__BAowjlXmksIsILVlHOeokFscR4yn2fd50bI_SSp5jZ2GY2k-DN-M-npjPJlRvediFWPqfYJrxKKKDlMBUxBvAQRgxoO66VqyEW0spI30lZnb4ocwKMSmhvB3E9IcoX5Dr5M1w5S1YDAtJHisSaMoVyv-e8Y1USCO5rpt8W5_58"/>
-<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/40 to-transparent"></div>
-<div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-<div class="flex items-center gap-1.5 flex-wrap">
-<span class="px-2.5 py-1 rounded-full bg-purple-500/20 text-secondary font-label-sm text-label-sm backdrop-blur-md flex items-center gap-1">
-<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">star</span>
-              Новинка
-            </span>
-<span class="px-2.5 py-1 rounded-full bg-surface-container-high/80 text-on-surface-variant font-label-sm text-label-sm backdrop-blur-md">
-              Куратор &amp; Стратег
-            </span>
-</div>
-<span class="px-2.5 py-1 rounded-full bg-secondary-container/30 text-secondary font-label-sm text-label-sm backdrop-blur-md flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
-            Online
-          </span>
-</div>
-</div>
-<div class="flex flex-col p-space-md -mt-10 relative z-10 gap-space-sm">
-<div class="flex flex-col">
-<h3 class="font-headline-lg text-headline-lg text-on-surface flex items-center gap-2">
-<span>Владилена Миризе</span>
-<span class="font-label-sm text-label-sm text-secondary font-normal">LENA</span>
-</h3>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Майор связи и координатор</span>
-</div>
-<p class="font-body-md text-body-md text-on-surface/90 italic bg-surface-container/60 p-space-sm rounded-DEFAULT backdrop-blur-sm">
-          «Слышимость отличная. Я всегда поддержу тебя на этой частоте!»
-        </p>
-<div class="flex flex-col gap-1.5 mt-1">
-<div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-secondary">sync</span>
-              Синхронизация
-            </span>
-<span class="font-label-md text-label-md text-secondary font-bold">98%</span>
-</div>
-<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
-<div class="h-full bg-gradient-to-r from-secondary-container to-secondary rounded-full shadow-[0_0_8px_#fbabff]" style="width: 98%;"></div>
-</div>
-</div>
-<button class="mt-2 w-full h-12 rounded-full bg-gradient-to-r from-secondary-container via-purple-600 to-indigo-600 text-on-secondary-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(217,70,239,0.45)] hover:brightness-110 active:scale-[0.98] transition-all">
-<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">forum</span>
-<span>Начать чат</span>
-</button>
-</div>
-</div>
-</div>
-</div></main><nav class="fixed bottom-0 w-full z-50 pb-safe pointer-events-none" data-active-classes="text-primary-container [filter:drop-shadow(0_0_8px_rgba(0,240,255,0.7))]"><div class="mx-margin mb-3 h-16 rounded-full bg-surface-container-lowest/85 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.8),0_0_1px_rgba(0,240,255,0.3)] flex items-center justify-around px-space-md pointer-events-auto"><a aria-current="page" class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] w-20 py-1 transition-all group text-primary-container [filter:drop-shadow(0_0_8px_rgba(0,240,255,0.7))]" data-path="characters" href="#"><span class="material-symbols-outlined text-[24px] transition-transform group-hover:scale-110">smart_toy</span><span class="font-label-md text-label-md mt-0.5">Персонажи</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] w-20 py-1 transition-all text-on-surface-variant hover:text-on-surface group" data-path="shop" href="#"><span class="material-symbols-outlined text-[24px] transition-transform group-hover:scale-110">storefront</span><span class="font-label-md text-label-md mt-0.5">Магазин</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] w-20 py-1 transition-all text-on-surface-variant hover:text-on-surface group" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px] transition-transform group-hover:scale-110">account_circle</span><span class="font-label-md text-label-md mt-0.5">Профиль</span></a></div></nav></body></html>
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            gap: 8px;
+        }
+        .model-select {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+            max-width: 175px;
+        }
+        .model-select option {
+            background: #1a1d2d;
+            color: #fff;
+        }
+        .right-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 7px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .pro-btn {
+            background: linear-gradient(90deg, #7209b7, #9d4edd);
+            border: none;
+            color: #fff;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(114, 9, 183, 0.4);
+        }
+        .hero {
+            text-align: center;
+            padding: 18px 20px 28px;
+        }
+        .avatar-box {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 14px;
+            background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.05) 70%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 28px rgba(114, 239, 221, 0.45);
+            font-size: 40px;
+        }
+        .bot-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        .greeting {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .sheet {
+            background: #121521;
+            border-radius: 26px 26px 0 0;
+            padding: 20px 16px 30px;
+            flex: 1;
+            box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.4);
+        }
+        .card {
+            background: #1b2032;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .card:active {
+            transform: scale(0.98);
+            background: #232940;
+        }
+        .card-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .card-icon {
+            font-size: 22px;
+            width: 38px;
+            height: 38px;
+            background: rgba(67, 97, 238, 0.18);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        .card-sub {
+            font-size: 12px;
+            color: #4cc9f0;
+        }
+        .arrow {
+            color: #6c757d;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <select class="model-select" id="modelSelect" onchange="onModelChange()">
+            <option value="free_groq">GPT-OSS 120B (Free)</option>
+            <option value="pro_nemotron">🔒 Nemotron VL (200 ⭐)</option>
+            <option value="pro_perplexity">🔒 Perplexity Pro (200 ⭐)</option>
+        </select>
+
+        <div class="right-controls">
+            <button class="lang-btn" id="langBtn" onclick="switchLang()">RU</button>
+            <button class="pro-btn" id="proBtn" onclick="buyPro()">⚡ Pro</button>
+        </div>
+    </div>
+
+    <div class="hero">
+        <div class="avatar-box">✨</div>
+        <div class="bot-badge">Анет AI</div>
+        <div class="greeting" id="greetingText">Привет!</div>
+    </div>
+
+    <div class="sheet">
+        <div class="card" onclick="sendAction('video_prompt')">
+            <div class="card-left">
+                <div class="card-icon">🎬</div>
+                <div>
+                    <div class="card-title" id="t1_title">Промпт для видео</div>
+                    <div class="card-sub" id="t1_sub">⚡ 9:16 + звук для Reels и TikTok</div>
+                </div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <div class="card" onclick="sendAction('draw_image')">
+            <div class="card-left">
+                <div class="card-icon">🎨</div>
+                <div>
+                    <div class="card-title" id="t2_title">Генерация картинок</div>
+                    <div class="card-sub" id="t2_sub">⚡ арты, аниме и обложки</div>
+                </div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <div class="card" onclick="sendAction('translate')">
+            <div class="card-left">
+                <div class="card-icon">🌐</div>
+                <div>
+                    <div class="card-title" id="t3_title">Перевод текста и фото</div>
+                    <div class="card-sub" id="t3_sub">⚡ с картинки или документа</div>
+                </div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <div class="card" onclick="sendAction('code_debug')">
+            <div class="card-left">
+                <div class="card-icon">💻</div>
+                <div>
+                    <div class="card-title" id="t4_title">Разбор кода и ошибок</div>
+                    <div class="card-sub" id="t4_sub">⚡ найти баг по скриншоту</div>
+                </div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const userName = tg.initDataUnsafe?.user?.first_name || "";
+        let currentLang = "ru";
+
+        const texts = {
+            ru: {
+                greet: userName ? `Привет, ${userName}!` : "Привет!",
+                pro: "⚡ Pro",
+                t1_title: "Промпт для видео", t1_sub: "⚡ 9:16 + звук для Reels и TikTok",
+                t2_title: "Генерация картинок", t2_sub: "⚡ арты, аниме и обложки",
+                t3_title: "Перевод текста и фото", t3_sub: "⚡ с картинки или документа",
+                t4_title: "Разбор кода и ошибок", t4_sub: "⚡ найти баг по скриншоту"
+            },
+            ua: {
+                greet: userName ? `Привіт, ${userName}!` : "Привіт!",
+                pro: "⚡ Pro",
+                t1_title: "Промпт для відео", t1_sub: "⚡ 9:16 + звук для Reels і TikTok",
+                t2_title: "Генерація картинок", t2_sub: "⚡ арти, аніме та обкладинки",
+                t3_title: "Переклад тексту і фото", t3_sub: "⚡ з картинки або документа",
+                t4_title: "Розбір коду і помилок", t4_sub: "⚡ знайти баг за скріншотом"
+            },
+            en: {
+                greet: userName ? `Hello, ${userName}!` : "Hello!",
+                pro: "⚡ Pro",
+                t1_title: "Video Prompt", t1_sub: "⚡ 9:16 + audio for Reels & TikTok",
+                t2_title: "Image Generation", t2_sub: "⚡ anime art & covers",
+                t3_title: "Text & Photo Translate", t3_sub: "⚡ from image or text",
+                t4_title: "Code & Error Debug", t4_sub: "⚡ fix bugs from screenshot"
+            }
+        };
+
+        function applyLang() {
+            const d = texts[currentLang];
+            document.getElementById("greetingText").innerText = d.greet;
+            document.getElementById("proBtn").innerText = d.pro;
+            document.getElementById("t1_title").innerText = d.t1_title;
+            document.getElementById("t1_sub").innerText = d.t1_sub;
+            document.getElementById("t2_title").innerText = d.t2_title;
+            document.getElementById("t2_sub").innerText = d.t2_sub;
+            document.getElementById("t3_title").innerText = d.t3_title;
+            document.getElementById("t3_sub").innerText = d.t3_sub;
+            document.getElementById("t4_title").innerText = d.t4_title;
+            document.getElementById("t4_sub").innerText = d.t4_sub;
+            document.getElementById("langBtn").innerText = currentLang.toUpperCase();
+        }
+
+        function switchLang() {
+            if (currentLang === "ru") currentLang = "ua";
+            else if (currentLang === "ua") currentLang = "en";
+            else currentLang = "ru";
+            applyLang();
+        }
+
+        function onModelChange() {
+const val = document.getElementById("modelSelect").value;
+if (val.startsWith("pro_")) {
+tg.sendData(JSON.stringify({ action: "buy_model", model: val }));
+} else {
+tg.sendData(JSON.stringify({ action: "set_model", model: val }));
+}
+}
+function buyPro() {
+tg.sendData(JSON.stringify({ action: "buy_pro" }));
+}
+function sendAction(task) {
+tg.sendData(JSON.stringify({ action: "quick_task", task: task, lang: currentLang }));
+}
+applyLang();
+
+
+
+    </script>
+</body>
+</html>

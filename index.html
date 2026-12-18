@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Анет — AI Ассистент</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>"
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -220,38 +220,65 @@
             <div class="arrow">›</div>
         </div>
     </div>
+    <div id="chatArea" style="display:none; flex-direction:column; gap:10px; padding:12px 16px; overflow-y:auto; flex:1;"></div>
 
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+    <div style="background:#121521; padding:10px 12px 16px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:8px;">
+        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="onPhotoSelect(event)">
+        <button onclick="document.getElementById('photoInput').click()" style="background:#1b2032; border:1px solid rgba(255,255,255,0.1); color:#fff; width:40px; height:40px; border-radius:50%; font-size:18px; cursor:pointer;">📎</button>
+        <input type="text" id="msgInput" placeholder="Напиши Анет..." style="flex:1; background:#1b2032; border:1px solid rgba(255,255,255,0.1); color:#fff; padding:10px 14px; border-radius:20px; font-size:14px; outline:none;" onkeypress="if(event.key==='Enter') sendMsg()">
+        <button onclick="sendMsg()" style="background:linear-gradient(135deg,#4361ee,#7209b7); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:17px; cursor:pointer;">➤</button>
+    </div>
 
-        const userName = tg.initDataUnsafe?.user?.first_name || "";
+       <script>
+        const RENDER_URL = "https://mai-telegram-bot-2.onrender.com";
+
+        const tg = window.Telegram?.WebApp;
+        if (tg) tg.expand();
+
+        const userName = tg?.initDataUnsafe?.user?.first_name || "";
         let currentLang = "ru";
+        let attachedPhoto = null;
+        let lastFreeModel = "free_groq";
 
         const texts = {
             ru: {
                 greet: userName ? `Привет, ${userName}!` : "Привет!",
                 pro: "⚡ Pro",
+                placeholder: "Напиши Анет...",
                 t1_title: "Промпт для видео", t1_sub: "⚡ 9:16 + звук для Reels и TikTok",
                 t2_title: "Генерация картинок", t2_sub: "⚡ арты, аниме и обложки",
                 t3_title: "Перевод текста и фото", t3_sub: "⚡ с картинки или документа",
-                t4_title: "Разбор кода и ошибок", t4_sub: "⚡ найти баг по скриншоту"
+                t4_title: "Разбор кода и ошибок", t4_sub: "⚡ найти баг по скриншоту",
+                p_video: "Напиши промпт на английском для 10-сек видео 9:16 про: ",
+                p_image: "Придумай детальный промпт для генерации аниме-картинки: ",
+                p_trans: "Переведи этот текст или текст с фото на русский: ",
+                p_code: "Найди ошибку в этом коде и объясни простыми словами: "
             },
             ua: {
                 greet: userName ? `Привіт, ${userName}!` : "Привіт!",
                 pro: "⚡ Pro",
+                placeholder: "Напиши Анет...",
                 t1_title: "Промпт для відео", t1_sub: "⚡ 9:16 + звук для Reels і TikTok",
                 t2_title: "Генерація картинок", t2_sub: "⚡ арти, аніме та обкладинки",
                 t3_title: "Переклад тексту і фото", t3_sub: "⚡ з картинки або документа",
-                t4_title: "Розбір коду і помилок", t4_sub: "⚡ знайти баг за скріншотом"
+                t4_title: "Розбір коду і помилок", t4_sub: "⚡ знайти баг за скріншотом",
+                p_video: "Напиши промпт англійською для 10-сек відео 9:16 про: ",
+                p_image: "Придумай детальний промпт для аніме-картинки: ",
+                p_trans: "Переклади цей текст або текст з фото українською: ",
+                p_code: "Знайди помилку в цьому коді та поясни простими словами: "
             },
             en: {
                 greet: userName ? `Hello, ${userName}!` : "Hello!",
                 pro: "⚡ Pro",
+                placeholder: "Message Anet...",
                 t1_title: "Video Prompt", t1_sub: "⚡ 9:16 + audio for Reels & TikTok",
                 t2_title: "Image Generation", t2_sub: "⚡ anime art & covers",
                 t3_title: "Text & Photo Translate", t3_sub: "⚡ from image or text",
-                t4_title: "Code & Error Debug", t4_sub: "⚡ fix bugs from screenshot"
+                t4_title: "Code & Error Debug", t4_sub: "⚡ fix bugs from screenshot",
+                p_video: "Write an English prompt for a 10s 9:16 video about: ",
+                p_image: "Create a detailed anime image prompt for: ",
+                p_trans: "Translate this text or image into English: ",
+                p_code: "Find the bug in this code and explain simply: "
             }
         };
 
@@ -259,6 +286,7 @@
             const d = texts[currentLang];
             document.getElementById("greetingText").innerText = d.greet;
             document.getElementById("proBtn").innerText = d.pro;
+            document.getElementById("msgInput").placeholder = d.placeholder;
             document.getElementById("t1_title").innerText = d.t1_title;
             document.getElementById("t1_sub").innerText = d.t1_sub;
             document.getElementById("t2_title").innerText = d.t2_title;
@@ -278,23 +306,100 @@
         }
 
         function onModelChange() {
-const val = document.getElementById("modelSelect").value;
-if (val.startsWith("pro_")) {
-tg.sendData(JSON.stringify({ action: "buy_model", model: val }));
-} else {
-tg.sendData(JSON.stringify({ action: "set_model", model: val }));
-}
-}
-function buyPro() {
-tg.sendData(JSON.stringify({ action: "buy_pro" }));
-}
-function sendAction(task) {
-tg.sendData(JSON.stringify({ action: "quick_task", task: task, lang: currentLang }));
-}
-applyLang();
+            const sel = document.getElementById("modelSelect");
+            if (sel.value.startsWith("pro_")) {
+                sel.value = lastFreeModel;
+                buyPro();
+            } else {
+                lastFreeModel = sel.value;
+            }
+        }
 
+        function buyPro() {
+            addBubble("bot", "⚡ Тариф Pro (200 ⭐): открывает доступ к мультимодальным моделям и картинкам. Для подключения напиши /pro в основном чате бота!");
+        }
 
+        function sendAction(task) {
+            const d = texts[currentLang];
+            const input = document.getElementById("msgInput");
+            if (task === "video_prompt") input.value = d.p_video;
+            if (task === "draw_image") input.value = d.p_image;
+            if (task === "translate") {
+                input.value = d.p_trans;
+                document.getElementById("photoInput").click();
+            }
+            if (task === "code_debug") {
+                input.value = d.p_code;
+                document.getElementById("photoInput").click();
+            }
+            input.focus();
+        }
 
+        function onPhotoSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                attachedPhoto = ev.target.result;
+                document.getElementById("msgInput").placeholder = "📷 Фото прикреплено! Напиши вопрос...";
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addBubble(who, text, imgUrl) {
+            const sheet = document.querySelector(".sheet");
+            if (sheet) sheet.style.display = "none";
+            const chat = document.getElementById("chatArea");
+            chat.style.display = "flex";
+
+            const box = document.createElement("div");
+            box.style.cssText = who === "user"
+                ? "align-self:flex-end; background:linear-gradient(135deg,#4361ee,#3a0ca3); padding:10px 14px; border-radius:16px 16px 4px 16px; max-width:85%; font-size:14px; white-space:pre-wrap;"
+                : "align-self:flex-start; background:#1b2032; border:1px solid rgba(255,255,255,0.1); padding:10px 14px; border-radius:16px 16px 16px 4px; max-width:85%; font-size:14px; white-space:pre-wrap;";
+
+            if (imgUrl) {
+                const img = document.createElement("img");
+                img.src = imgUrl;
+                img.style.cssText = "max-width:100%; border-radius:10px; margin-bottom:6px; display:block;";
+                box.appendChild(img);
+            }
+            const span = document.createElement("span");
+            span.innerText = text;
+            box.appendChild(span);
+            chat.appendChild(box);
+            chat.scrollTop = chat.scrollHeight;
+            return span;
+        }
+
+        async function sendMsg() {
+            const input = document.getElementById("msgInput");
+            const text = input.value.trim();
+            if (!text && !attachedPhoto) return;
+
+            const photoToSend = attachedPhoto;
+            const model = document.getElementById("modelSelect").value;
+
+            addBubble("user", text || "📷 Фото", photoToSend);
+            input.value = "";
+            attachedPhoto = null;
+            applyLang();
+
+            const botSpan = addBubble("bot", "⏳ Думаю...");
+
+            try {
+                const res = await fetch(`${RENDER_URL}/api/chat`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text: text, image: photoToSend, model: model, lang: currentLang })
+                });
+                const data = await res.json();
+                botSpan.innerText = data.reply || "Пустой ответ от сервера.";
+            } catch (err) {
+                botSpan.innerText = "⚠️ Ошибка связи с сервером Render. Проверь, запущен ли бот и правильная ли ссылка RENDER_URL.";
+            }
+        }
+
+        applyLang();
     </script>
 </body>
 </html>

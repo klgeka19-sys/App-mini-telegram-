@@ -1,111 +1,1957 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Анет — AI Ассистент</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
-    body {
-      background: linear-gradient(180deg, #1361ee 0%, #1a0ca3 45%, #10121b 65%, #0b0d14 100%);
-      color: #ffffff;
-      min-height: 100vh;
-      max-width: 480px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 24px;
-    }
-    .card {
-      background: rgba(16, 18, 27, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 24px;
-      padding: 32px 24px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      width: 100%;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(19, 97, 238, 0.3);
-      border: 1px solid #4d8eff;
-      color: #a8c7fa;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 20px;
-      margin-bottom: 18px;
-    }
-    h1 {
-      font-size: 24px;
-      margin-bottom: 12px;
-      line-height: 1.3;
-    }
-    p {
-      font-size: 15px;
-      color: #cbd5e1;
-      line-height: 1.5;
-      margin-bottom: 24px;
-    }
-    .features {
-      text-align: left;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 24px;
-      font-size: 14px;
-      line-height: 1.6;
-      color: #e2e8f0;
-    }
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 16px;
-      background: linear-gradient(90deg, #1361ee, #3b82f6);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(19, 97, 238, 0.4);
-    }
-    .btn:active {
-      transform: scale(0.98);
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Анет — AI Ассистент</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            background: #040b07;
+        }
+
+        body {
+            color: #ecfdf5;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 100dvh;
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, #062b1a 0%, #061c12 40%, #050d09 100%);
+        }
+
+        /* Зелёный матричный фон с цифрами */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(100%, 480px);
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.45;
+        }
+
+        .app-layer {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+        }
+
+        /* Верхняя панель */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .model-select {
+            background: rgba(6, 28, 18, 0.78);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: #ecfdf5;
+            padding: 8px 10px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 600;
+            outline: none;
+            max-width: 185px;
+        }
+
+        .model-select option {
+            background: #0b1f15;
+            color: #ecfdf5;
+        }
+
+        .right-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .lang-btn {
+            background: rgba(6, 28, 18, 0.78);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: #d1fae5;
+            padding: 7px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .lang-btn:active {
+            background: rgba(16, 185, 129, 0.25);
+        }
+
+        .pro-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: 1px solid rgba(167, 243, 208, 0.45);
+            color: #022c22;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+        }
+
+        .pro-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Приветствие */
+        .hero {
+            text-align: center;
+            padding: 8px 16px 14px;
+            flex-shrink: 0;
+            transition: all 0.22s ease;
+        }
+
+        .avatar-box {
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 8px;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.42) 0%, rgba(16, 185, 129, 0.08) 70%);
+            border: 1px solid rgba(110, 231, 183, 0.38);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 28px rgba(16, 185, 129, 0.45);
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bot-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: #a7f3d0;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            letter-spacing: 0.4px;
+        }
+
+        .greeting {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+        }
+
+        .home-btn {
+            display: none;
+            background: rgba(6, 28, 18, 0.8);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: #a7f3d0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 14px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Компактный режим приветствия во время переписки */
+        body.chat-active .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            padding: 2px 14px 8px;
+            gap: 10px;
+        }
+
+        body.chat-active .hero-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        body.chat-active .avatar-box {
+            width: 34px;
+            height: 34px;
+            margin: 0;
+            font-size: 18px;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+        }
+
+        body.chat-active .hero-meta {
+            align-items: flex-start;
+            min-width: 0;
+        }
+
+        body.chat-active .bot-badge {
+            display: none;
+        }
+
+        body.chat-active .greeting {
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.chat-active .home-btn {
+            display: flex;
+        }
+
+        /* Блок кнопок (НИКОГДА не исчезает) */
+        .sheet {
+            background: rgba(7, 17, 12, 0.86);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid rgba(52, 211, 153, 0.22);
+            border-radius: 24px 24px 0 0;
+            padding: 14px 14px 16px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.45);
+            transition: all 0.2s ease;
+        }
+
+        .cards-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .card {
+            background: rgba(14, 34, 24, 0.88);
+            border: 1px solid rgba(52, 211, 153, 0.16);
+            border-radius: 15px;
+            padding: 11px 13px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.14s, background 0.14s, border-color 0.14s;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+            background: rgba(20, 48, 34, 0.95);
+            border-color: rgba(52, 211, 153, 0.45);
+        }
+
+        .card-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .card-icon {
+            font-size: 20px;
+            width: 36px;
+            height: 36px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            color: #ecfdf5;
+        }
+
+        .card-sub {
+            font-size: 11.5px;
+            color: #34d399;
+        }
+
+        .arrow {
+            color: #6ee7b7;
+            font-size: 18px;
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+
+        /* Когда открыт чат — кнопки сжимаются в панель НАД чатом */
+        body.chat-active .sheet {
+            flex: 0 0 auto;
+            margin: 0 10px 6px;
+            padding: 8px;
+            border-radius: 16px;
+            border: 1px solid rgba(52, 211, 153, 0.24);
+            overflow: visible;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        body.chat-active .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        body.chat-active .card {
+            padding: 7px 9px;
+            border-radius: 11px;
+            background: rgba(16, 40, 28, 0.9);
+        }
+
+        body.chat-active .card:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            justify-content: center;
+        }
+
+        body.chat-active .card-left {
+            gap: 8px;
+        }
+
+        body.chat-active .card-icon {
+            width: 26px;
+            height: 26px;
+            font-size: 14px;
+            border-radius: 8px;
+        }
+
+        body.chat-active .card-title {
+            font-size: 11.5px;
+            line-height: 1.2;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        body.chat-active .card-sub,
+        body.chat-active .arrow {
+            display: none;
+        }
+
+        /* Область чата */
+        #chatArea {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            padding: 8px 12px 12px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+            scroll-behavior: smooth;
+        }
+
+        body.chat-active #chatArea {
+            display: flex;
+        }
+
+        .bubble {
+            padding: 10px 13px;
+            max-width: 86%;
+            font-size: 14px;
+            line-height: 1.42;
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+        }
+
+        .bubble.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #059669, #047857);
+            border: 1px solid rgba(110, 231, 183, 0.28);
+            border-radius: 16px 16px 4px 16px;
+            color: #f0fdf4;
+        }
+
+        .bubble.bot {
+            align-self: flex-start;
+            background: rgba(10, 24, 17, 0.92);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            border-radius: 16px 16px 16px 4px;
+            color: #ecfdf5;
+        }
+
+        .bubble img {
+            max-width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        /* Карточка перехода в основной чат бота для отправки фото */
+        .handoff-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .handoff-prompt {
+            background: rgba(4, 14, 9, 0.85);
+            border: 1px dashed rgba(52, 211, 153, 0.35);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12.5px;
+            color: #a7f3d0;
+            user-select: all;
+        }
+
+        .handoff-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            color: #022c22;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .handoff-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Нижняя панель ввода + превью скрепки */
+        .composer-wrap {
+            background: rgba(6, 15, 11, 0.95);
+            border-top: 1px solid rgba(52, 211, 153, 0.18);
+            flex-shrink: 0;
+        }
+
+        .preview-bar {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px 2px;
+        }
+
+        .preview-bar.visible {
+            display: flex;
+        }
+
+        .preview-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            flex-shrink: 0;
+        }
+
+        .preview-info {
+            flex: 1;
+            min-width: 0;
+            font-size: 12px;
+            color: #a7f3d0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preview-remove {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            color: #fecaca;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .composer-row {
+            padding: 10px 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hidden-file-input {
+            position: fixed;
+            left: -9999px;
+            top: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .icon-circle-btn {
+            background: #10241a;
+            border: 1px solid rgba(52, 211, 153, 0.22);
+            color: #ecfdf5;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-circle-btn.has-photo {
+            border-color: #34d399;
+            background: rgba(16, 185, 129, 0.25);
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+        }
+
+        .msg-input {
+            flex: 1;
+            min-width: 0;
+            background: #10241a;
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            color: #ecfdf5;
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .msg-input:focus {
+            border-color: rgba(52, 211, 153, 0.55);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            color: #022c22;
+            font-weight: 800;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 17px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* Модальные окна */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 10, 6, 0.8);
+            backdrop-filter: blur(6px);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #0a1b13;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 22px;
+            padding: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ecfdf5;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #d1fae5;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 15px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .modal-desc {
+            font-size: 12.5px;
+            color: #a7f3d0;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            min-height: 94px;
+            resize: vertical;
+            background: #06120c;
+            border: 1px solid rgba(52, 211, 153, 0.28);
+            border-radius: 14px;
+            padding: 11px 12px;
+            color: #ecfdf5;
+            font-size: 14px;
+            line-height: 1.4;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .modal-textarea:focus {
+            border-color: #34d399;
+        }
+
+        .modal-upload-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 12px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px dashed rgba(52, 211, 153, 0.5);
+            border-radius: 14px;
+            color: #6ee7b7;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .modal-upload-btn:active {
+            background: rgba(16, 185, 129, 0.22);
+        }
+
+        .modal-preview {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(6, 18, 12, 0.9);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .modal-preview.visible {
+            display: flex;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .btn-secondary {
+            flex: 0.42;
+            padding: 11px 12px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #d1fae5;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            flex: 0.58;
+            padding: 11px 12px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            color: #022c22;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* Тарифы Pro */
+        .pro-plans {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .plan-card {
+            background: #07160f;
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            border-radius: 16px;
+            padding: 12px 13px;
+            position: relative;
+        }
+
+        .plan-card.popular {
+            border-color: #34d399;
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.16), rgba(7, 22, 15, 0.95));
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.18);
+        }
+
+        .plan-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .plan-name {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #ecfdf5;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .plan-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px;
+            background: #10b981;
+            color: #022c22;
+        }
+
+        .plan-price {
+            font-size: 14px;
+            font-weight: 800;
+            color: #fbbf24;
+            white-space: nowrap;
+        }
+
+        .plan-list {
+            list-style: none;
+            font-size: 12.2px;
+            color: #d1fae5;
+            line-height: 1.45;
+            margin-bottom: 10px;
+        }
+
+        .plan-list li {
+            margin-bottom: 2px;
+        }
+
+        .plan-btn {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #a7f3d0;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .plan-card.popular .plan-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            color: #022c22;
+        }
+
+        .pro-hint {
+            font-size: 11.5px;
+            color: #6ee7b7;
+            text-align: center;
+            opacity: 0.85;
+            margin-bottom: 8px;
+        }
+
+        /* Уведомление Toast */
+        .toast {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #064e3b;
+            border: 1px solid #34d399;
+            color: #ecfdf5;
+            padding: 9px 14px;
+            border-radius: 16px;
+            font-size: 12.5px;
+            font-weight: 600;
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            max-width: 90vw;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
 </head>
 <body>
-  <div class="card">
-    <div class="badge">✨ Скоро открытие</div>
-    <h1>Мини-приложение в разработке</h1>
-    <p>Сейчас мы обновляем интерфейс и добавляем новые функции для Анет AI.</p>
-    <div class="features">
-      <b>Что уже работает прямо в чате бота:</b><br>
-      💬 Общение с персонажами и AI-помощником<br>
-      🎨 Генерация картинок по запросу<br>
-      🎬 Создание промптов для видео
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="app-layer">
+        <div class="top-bar">
+            <select class="model-select" id="modelSelect" onchange="onModelChange()">
+                <option value="free_groq">GPT-OSS 120B (Free)</option>
+                <option value="nemotron">Nemotron VL (Free)</option>
+                <option value="pro_perplexity">🔒 Perplexity Pro (200 ⭐)</option>
+            </select>
+
+            <div class="right-controls">
+                <button type="button" class="lang-btn" id="langBtn" onclick="switchLang()">RU</button>
+                <button type="button" class="lang-btn" onclick="openInBrowser()" title="Открыть в браузере">🌐</button>
+                <button type="button" class="pro-btn" id="proBtn" onclick="buyPro()">⚡ Pro</button>
+            </div>
+        </div>
+
+        <div class="hero">
+            <div class="hero-left">
+                <div class="avatar-box">✨</div>
+                <div class="hero-meta">
+                    <div class="bot-badge">Анет AI</div>
+                    <div class="greeting" id="greetingText">Привет!</div>
+                </div>
+            </div>
+            <button type="button" class="home-btn" id="resetChatBtn" onclick="showHome()" title="Свернуть чат">⌂</button>
+        </div>
+
+        <!-- Все 5 кнопок — всегда на экране -->
+        <div class="sheet" id="toolsSheet">
+            <div class="cards-grid">
+                <div class="card" onclick="openActionModal('video_prompt')">
+                    <div class="card-left">
+                        <div class="card-icon">🎬</div>
+                        <div>
+                            <div class="card-title" id="t1_title">Промпт для видео</div>
+                            <div class="card-sub" id="t1_sub">⚡ 9:16 + звук для Reels и TikTok</div>
+                        </div>
+                    </div>
+                    <div class="arrow">›</div>
+                </div>
+
+                <div class="card" onclick="openActionModal('generate_video')">
+                    <div class="card-left">
+                        <div class="card-icon">🎥</div>
+                        <div>
+                            <div class="card-title" id="t5_title">Генерация видео</div>
+                            <div class="card-sub" id="t5_sub">⚡ ролики по тексту или фото</div>
+                        </div>
+                    </div>
+                    <div class="arrow">›</div>
+                </div>
+
+                <div class="card" onclick="openActionModal('draw_image')">
+                    <div class="card-left">
+                        <div class="card-icon">🎨</div>
+                        <div>
+                            <div class="card-title" id="t2_title">Генерация картинок</div>
+                            <div class="card-sub" id="t2_sub">⚡ арты, аниме и обложки</div>
+                        </div>
+                    </div>
+                    <div class="arrow">›</div>
+                </div>
+
+                <div class="card" onclick="openActionModal('translate')">
+                    <div class="card-left">
+                        <div class="card-icon">🌐</div>
+                        <div>
+                            <div class="card-title" id="t3_title">Перевод текста и фото</div>
+                            <div class="card-sub" id="t3_sub">⚡ с картинки или документа</div>
+                        </div>
+                    </div>
+                    <div class="arrow">›</div>
+                </div>
+
+                <div class="card" onclick="openActionModal('code_debug')">
+                    <div class="card-left">
+                        <div class="card-icon">💻</div>
+                        <div>
+                            <div class="card-title" id="t4_title">Разбор кода и ошибок</div>
+                            <div class="card-sub" id="t4_sub">⚡ найти баг по скриншоту</div>
+                        </div>
+                    </div>
+                    <div class="arrow">›</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Чат (открывается ниже панели кнопок) -->
+        <div id="chatArea"></div>
+
+        <!-- Нижний ввод -->
+        <div class="composer-wrap">
+            <div class="preview-bar" id="chatPhotoPreview">
+                <img id="chatPreviewImg" class="preview-thumb" alt="preview">
+                <div class="preview-info" id="chatPreviewName"></div>
+                <button type="button" class="preview-remove" onclick="clearPhoto('chat')">✕</button>
+            </div>
+            <div class="composer-row">
+                <input type="file" id="photoInput" class="hidden-file-input" accept="image/*" onchange="onPhotoSelect(event, 'chat')">
+                <button type="button" id="attachBtn" class="icon-circle-btn" onclick="triggerFilePick('photoInput')" title="Прикрепить фото">📎</button>
+                <input type="text" id="msgInput" class="msg-input" placeholder="Напиши Анет..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMsg();}">
+                <button type="button" id="sendBtn" class="send-btn" onclick="sendMsg()">➤</button>
+            </div>
+        </div>
     </div>
-    <button class="btn" onclick="closeApp()">Вернуться в чат бота</button>
-  </div>
 
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    <!-- Мини-окно для любой из 5 кнопок -->
+    <div class="modal-overlay" id="actionModal" onclick="handleOverlayClick(event, 'actionModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <div class="modal-icon" id="modalIcon">🎨</div>
+                    <div class="modal-title" id="modalTitle">Генерация картинок</div>
+                </div>
+                <button type="button" class="modal-close" onclick="closeActionModal()">✕</button>
+            </div>
+            <div class="modal-desc" id="modalDesc"></div>
+            <textarea id="modalPromptInput" class="modal-textarea" placeholder=""></textarea>
 
-    function closeApp() {
-      tg.close();
-    }
-  </script>
+            <input type="file" id="modalPhotoInput" class="hidden-file-input" accept="image/*" onchange="onPhotoSelect(event, 'modal')">
+            <button type="button" class="modal-upload-btn" onclick="triggerFilePick('modalPhotoInput')">
+                <span>📷</span>
+                <span id="modalUploadText">Прикрепить картинку / референс</span>
+            </button>
+
+            <div class="modal-preview" id="modalPhotoPreview">
+                <img id="modalPreviewImg" class="preview-thumb" alt="reference preview">
+                <div class="preview-info" id="modalPreviewName"></div>
+                <button type="button" class="preview-remove" onclick="clearPhoto('modal')">✕</button>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="modalCancelBtn" onclick="closeActionModal()">Отмена</button>
+                <button type="button" class="btn-primary" id="modalSubmitBtn" onclick="submitActionModal()">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Окно тарифов Pro -->
+    <div class="modal-overlay" id="proModal" onclick="handleOverlayClick(event, 'proModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <div class="modal-icon">⚡</div>
+                    <div class="modal-title" id="proModalTitle">Подписка Анет Pro</div>
+                </div>
+                <button type="button" class="modal-close" onclick="closeProModal()">✕</button>
+            </div>
+            <div class="modal-desc" id="proModalSub">Выбери подходящий уровень — от базовых Pro-моделей до максимума возможностей.</div>
+
+            <div class="pro-plans" id="proPlansList"></div>
+
+            <div class="pro-hint" id="proModalHint">Для оплаты отправь выбранную команду /pro в основной чат бота.</div>
+            <button type="button" class="btn-secondary" id="proCloseBtn" style="width:100%;" onclick="closeProModal()">Закрыть</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const RENDER_URL = "https://mai-telegram-bot-2.onrender.com";
+
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            try {
+                tg.ready();
+                tg.expand();
+                if (tg.setHeaderColor) tg.setHeaderColor("#062b1a");
+                if (tg.setBackgroundColor) tg.setBackgroundColor("#050d09");
+            } catch (e) {}
+        }
+
+        const userName = tg?.initDataUnsafe?.user?.first_name || "";
+        let currentLang = "ru";
+        let lastFreeModel = "free_groq";
+        let attachedPhoto = null;
+        let attachedModalPhoto = null;
+        let activeAction = null;
+        let isCompressing = { chat: false, modal: false };
+        let toastTimer = null;
+
+        const texts = {
+            ru: {
+                greet: userName ? `Привет, ${userName}!` : "Привет!",
+                pro: "⚡ Pro",
+                placeholder: "Напиши Анет...",
+                photoReady: "📷 Фото готово (запрос скопируется для чата бота)",
+                photoCompressing: "⏳ Обработка фото...",
+                photoAttachedPlaceholder: "Подпись к фото (скопируется в буфер)...",
+                thinking: "⏳ Думаю...",
+                emptyReply: "Пустой ответ от сервера.",
+                netError: "⚠️ Ошибка связи с сервером Render. Проверь, запущен ли бот и правильная ли ссылка RENDER_URL.",
+                notImage: "Выбери файл изображения (JPG, PNG, WebP).",
+                needInput: "Введи текст или прикрепи картинку!",
+                cancel: "Отмена",
+                send: "Отправить",
+                close: "Закрыть",
+                resetTitle: "Свернуть чат",
+                handoffTitle: "Отправьте это фото в основной чат бота",
+                handoffCopied: "Текст запроса скопирован в буфер обмена — просто вставьте его в подпись к фото в чате бота.",
+                handoffCopyFail: "Скопируйте текст ниже вручную и отправьте его вместе с фото в основной чат бота.",
+                handoffBtn: "↩ Закрыть и перейти в чат бота",
+                handoffToast: "Текст скопирован! Отправьте фото в чат бота.",
+                handoffBrowserToast: "Открыто в браузере — перейдите в Telegram-чат бота.",
+                t1_title: "Промпт для видео", t1_sub: "⚡ 9:16 + звук для Reels и TikTok",
+                t5_title: "Генерация видео", t5_sub: "⚡ ролики по тексту или фото",
+                t2_title: "Генерация картинок", t2_sub: "⚡ арты, аниме и обложки",
+                t3_title: "Перевод текста и фото", t3_sub: "⚡ с картинки или документа",
+                t4_title: "Разбор кода и ошибок", t4_sub: "⚡ найти баг по скриншоту",
+                modals: {
+                    video_prompt: {
+                        icon: "🎬",
+                        title: "Промпт для видео (9:16)",
+                        desc: "Опиши сюжет — ответ придёт сразу сюда. Если прикрепить кадр-референс, запрос скопируется для отправки в основной чат бота.",
+                        placeholder: "Например: девушка под дождём смотрит вдаль, вспышка молнии, 10 сек...",
+                        upload: "Прикрепить кадр / референс (уйдёт в чат бота)",
+                        prefix: "Напиши детальный промпт на английском для 10-сек вертикального видео 9:16 со звуком: ",
+                        prefixRef: "Посмотри на стиль, свет, персонажа и сцену на прикреплённом кадре и напиши детальный промпт на английском для 10-сек видео 9:16 со звуком. ",
+                        onlyRef: "Определи стиль, окружение и детали на прикреплённом кадре и напиши по нему детальный промпт на английском для 10-сек вертикального видео 9:16 со звуком."
+                    },
+                    generate_video: {
+                        icon: "🎥",
+                        title: "Генерация видео",
+                        desc: "Опиши сцену для сценария/запроса прямо здесь. Если приложить стартовый кадр — запрос скопируется для основного чата бота.",
+                        placeholder: "Например: ночной город, неоновый дождь, герой оборачивается в камеру, 10 сек...",
+                        upload: "Прикрепить стартовый кадр (уйдёт в чат бота)",
+                        prefix: "Подготовь детальный запрос и раскадровку для генерации вертикального видео 9:16 (10 сек, со звуком и движением камеры): ",
+                        prefixRef: "Возьми за основу стиль, персонажа и сцену с прикреплённого кадра и подготовь детальный запрос для генерации видео 9:16 (10 сек, со звуком): ",
+                        onlyRef: "Проанализируй прикреплённый кадр и подготовь на его основе детальный запрос для генерации вертикального видео 9:16 (10 сек, со звуком и движением)."
+                    },
+                    draw_image: {
+                        icon: "🎨",
+                        title: "Генерация картинок",
+                        desc: "Напиши идею для промпта здесь. Если приложить картинку-референс, запрос скопируется для отправки в основной чат бота.",
+                        placeholder: "Например: самурай на ночной крыше под неоновым дождём...",
+                        upload: "Прикрепить референс стиля (уйдёт в чат бота)",
+                        prefix: "Придумай детальный промпт для генерации картинки: ",
+                        prefixRef: "Проанализируй стиль, рисовку, цвета и атмосферу прикреплённого изображения-референса (определи стиль сам) и составь детальный промпт для генерации картинки по описанию: ",
+                        onlyRef: "Проанализируй стиль, рисовку, освещение и композицию прикреплённого изображения-референса и составь детальный промпт, чтобы получить похожий стиль."
+                    },
+                    translate: {
+                        icon: "🌐",
+                        title: "Перевод текста и фото",
+                        desc: "Текст переведётся прямо здесь. Фото с текстом удобнее отправить в основной чат бота — запрос скопируется автоматически.",
+                        placeholder: "Вставь текст для перевода (или просто прикрепи фото)...",
+                        upload: "Прикрепить фото с текстом (уйдёт в чат бота)",
+                        prefix: "Переведи этот текст на русский: ",
+                        prefixRef: "Переведи текст с прикреплённого фото на русский. Комментарий: ",
+                        onlyRef: "Распознай и переведи весь текст с прикреплённого изображения на русский."
+                    },
+                    code_debug: {
+                        icon: "💻",
+                        title: "Разбор кода и ошибок",
+                        desc: "Код и текст ошибки разберутся прямо здесь. Если прикрепить скриншот, запрос скопируется для отправки в основной чат бота.",
+                        placeholder: "Вставь код или опиши, что ломается...",
+                        upload: "Прикрепить скриншот ошибки (уйдёт в чат бота)",
+                        prefix: "Найди ошибку в этом коде и объясни простыми словами, как исправить: ",
+                        prefixRef: "Разбери код/ошибку на прикреплённом скриншоте и объясни простыми словами, как исправить. Детали: ",
+                        onlyRef: "Найди ошибку на прикреплённом скриншоте с кодом или логами и объясни простыми словами, как её исправить."
+                    }
+                },
+                proModal: {
+                    title: "Подписка Анет Pro",
+                    sub: "Выбери тариф за звёзды Telegram — функции и список моделей можно расширять в любой момент.",
+                    hint: "После выбора команда скопируется — отправь её в основной чат бота для активации.",
+                    chooseBtn: "Выбрать",
+                    popular: "Хит",
+                    plans: [
+                        {
+                            stars: 200,
+                            name: "Starter",
+                            features: [
+                                "Доступ к Perplexity Pro",
+                                "Увеличенный лимит запросов и фото",
+                                "Приоритетные ответы в чате"
+                            ]
+                        },
+                        {
+                            stars: 500,
+                            name: "Creator",
+                            popular: true,
+                            features: [
+                                "Всё из тарифа Starter",
+                                "Продвинутые модели для кода и промптов",
+                                "Больше генераций и разбора референсов"
+                            ]
+                        },
+                        {
+                            stars: 1000,
+                            name: "Ultra",
+                            features: [
+                                "Максимальный пакет флагманских моделей",
+                                "Безлимитные базовые запросы",
+                                "Приоритет скорости и новые фишки раньше всех"
+                            ]
+                        }
+                    ],
+                    selectedMsg: (name, stars) => `⚡ Выбран тариф ${name} (${stars} ⭐). Команда /pro ${stars} скопирована — отправь её в основном чате бота для подключения!`,
+                    toastCopied: (stars) => `Скопировано: /pro ${stars}`
+                }
+            },
+            ua: {
+                greet: userName ? `Привіт, ${userName}!` : "Привіт!",
+                pro: "⚡ Pro",
+                placeholder: "Напиши Анет...",
+                photoReady: "📷 Фото готове (запит скопіюється для чату бота)",
+                photoCompressing: "⏳ Обробка фото...",
+                photoAttachedPlaceholder: "Підпис до фото (скопіюється в буфер)...",
+                thinking: "⏳ Думаю...",
+                emptyReply: "Порожня відповідь від сервера.",
+                netError: "⚠️ Помилка зв'язку з сервером Render. Перевір, чи запущений бот і чи правильне посилання RENDER_URL.",
+                notImage: "Обери файл зображення (JPG, PNG, WebP).",
+                needInput: "Введи текст або прикріпи картинку!",
+                cancel: "Скасувати",
+                send: "Надіслати",
+                close: "Закрити",
+                resetTitle: "Згорнути чат",
+                handoffTitle: "Надішліть це фото в основний чат бота",
+                handoffCopied: "Текст запиту скопійовано в буфер обміну — просто вставте його в підпис до фото в чаті бота.",
+                handoffCopyFail: "Скопіюйте текст нижче вручну і надішліть його разом із фото в основний чат бота.",
+                handoffBtn: "↩ Закрити і перейти в чат бота",
+                handoffToast: "Текст скопійовано! Надішліть фото в чат бота.",
+                handoffBrowserToast: "Відкрито у браузері — перейдіть у Telegram-чат бота.",
+                t1_title: "Промпт для відео", t1_sub: "⚡ 9:16 + звук для Reels і TikTok",
+                t5_title: "Генерація відео", t5_sub: "⚡ ролики за текстом або фото",
+                t2_title: "Генерація картинок", t2_sub: "⚡ арти, аніме та обкладинки",
+                t3_title: "Переклад тексту і фото", t3_sub: "⚡ з картинки або документа",
+                t4_title: "Розбір коду і помилок", t4_sub: "⚡ знайти баг за скріншотом",
+                modals: {
+                    video_prompt: {
+                        icon: "🎬",
+                        title: "Промпт для відео (9:16)",
+                        desc: "Опиши сюжет — відповідь прийде одразу сюди. Якщо прикріпити кадр-референс, запит скопіюється для основного чату бота.",
+                        placeholder: "Наприклад: дівчина під дощем дивиться вдалину, спалах блискавки, 10 сек...",
+                        upload: "Прикріпити кадр / референс (піде в чат бота)",
+                        prefix: "Напиши детальний промпт англійською для 10-сек вертикального відео 9:16 зі звуком: ",
+                        prefixRef: "Подивись на стиль, світло, персонажа і сцену на прикріпленому кадрі та напиши детальний промпт англійською для 10-сек відео 9:16 зі звуком. ",
+                        onlyRef: "Визнач стиль, оточення і деталі на прикріпленому кадрі та напиши по ньому детальний промпт англійською для 10-сек відео 9:16 зі звуком."
+                    },
+                    generate_video: {
+                        icon: "🎥",
+                        title: "Генерація відео",
+                        desc: "Опиши сцену для сценарію/запиту прямо тут. Якщо додати стартовий кадр — запит скопіюється для основного чату бота.",
+                        placeholder: "Наприклад: нічне місто, неоновий дощ, герой обертається в камеру, 10 сек...",
+                        upload: "Прикріпити стартовий кадр (піде в чат бота)",
+                        prefix: "Підготуй детальний запит і розкадровку для генерації вертикального відео 9:16 (10 сек, зі звуком і рухом камери): ",
+                        prefixRef: "Візьми за основу стиль, персонажа і сцену з прикріпленого кадру та підготуй детальний запит для генерації відео 9:16 (10 сек, зі звуком): ",
+                        onlyRef: "Проаналізуй прикріплений кадр і підготуй на його основі детальний запит для генерації вертикального відео 9:16 (10 сек, зі звуком і рухом)."
+                    },
+                    draw_image: {
+                        icon: "🎨",
+                        title: "Генерація картинок",
+                        desc: "Напиши ідею для промпту тут. Якщо додати картинку-референс, запит скопіюється для основного чату бота.",
+                        placeholder: "Наприклад: самурай на нічному даху під неоновим дощем...",
+                        upload: "Прикріпити референс стилю (піде в чат бота)",
+                        prefix: "Придумай детальний промпт для генерації картинки: ",
+                        prefixRef: "Проаналізуй стиль, мальовку, кольори й атмосферу прикріпленого зображення-референсу (визнач стиль сам) і склади детальний промпт для картинки за описом: ",
+                        onlyRef: "Проаналізуй стиль, мальовку, світло й композицію прикріпленого зображення-референсу та склади детальний промпт, щоб повторити такий стиль."
+                    },
+                    translate: {
+                        icon: "🌐",
+                        title: "Переклад тексту і фото",
+                        desc: "Текст перекладеться прямо тут. Фото з текстом зручніше надіслати в основний чат бота — запит скопіюється автоматично.",
+                        placeholder: "Встав текст для перекладу (або просто прикріпи фото)...",
+                        upload: "Прикріпити фото з текстом (піде в чат бота)",
+                        prefix: "Переклади цей текст українською: ",
+                        prefixRef: "Переклади текст із прикріпленого фото українською. Коментар: ",
+                        onlyRef: "Розпізнай і переклади весь текст із прикріпленого зображення українською."
+                    },
+                    code_debug: {
+                        icon: "💻",
+                        title: "Розбір коду і помилок",
+                        desc: "Код і текст помилки розберуться прямо тут. Якщо прикріпити скріншот, запит скопіюється для основного чату бота.",
+                        placeholder: "Встав код або опиши, що ламається...",
+                        upload: "Прикріпити скріншот помилки (піде в чат бота)",
+                        prefix: "Знайди помилку в цьому коді та поясни простими словами, як виправити: ",
+                        prefixRef: "Розбери код/помилку на прикріпленому скріншоті та поясни простими словами, як виправити. Деталі: ",
+                        onlyRef: "Знайди помилку на прикріпленому скріншоті з кодом або логами та поясни простими словами, як її виправити."
+                    }
+                },
+                proModal: {
+                    title: "Підписка Анет Pro",
+                    sub: "Обери тариф за зірки Telegram — функції та моделі можна розширювати в будь-який момент.",
+                    hint: "Після вибору команда скопіюється — надішли її в основний чат бота для активації.",
+                    chooseBtn: "Обрати",
+                    popular: "Хіт",
+                    plans: [
+                        {
+                            stars: 200,
+                            name: "Starter",
+                            features: [
+                                "Доступ до Perplexity Pro",
+                                "Збільшений ліміт запитів і фото",
+                                "Пріоритетні відповіді в чаті"
+                            ]
+                        },
+                        {
+                            stars: 500,
+                            name: "Creator",
+                            popular: true,
+                            features: [
+                                "Усе з тарифу Starter",
+                                "Просунуті моделі для коду і промптів",
+                                "Більше генерацій і розбору референсів"
+                            ]
+                        },
+                        {
+                            stars: 1000,
+                            name: "Ultra",
+                            features: [
+                                "Максимальний пакет флагманських моделей",
+                                "Безлімітні базові запити",
+                                "Пріоритет швидкості та нові фішки раніше за всіх"
+                            ]
+                        }
+                    ],
+                    selectedMsg: (name, stars) => `⚡ Обрано тариф ${name} (${stars} ⭐). Команду /pro ${stars} скопійовано — надішли її в основному чаті бота для підключення!`,
+                    toastCopied: (stars) => `Скопійовано: /pro ${stars}`
+                }
+            },
+            en: {
+                greet: userName ? `Hello, ${userName}!` : "Hello!",
+                pro: "⚡ Pro",
+                placeholder: "Message Anet...",
+                photoReady: "📷 Photo ready (prompt will copy for bot chat)",
+                photoCompressing: "⏳ Processing photo...",
+                photoAttachedPlaceholder: "Photo caption (copies to clipboard)...",
+                thinking: "⏳ Thinking...",
+                emptyReply: "Empty response from server.",
+                netError: "⚠️ Connection error with Render server. Check if the bot is running and RENDER_URL is valid.",
+                notImage: "Please choose an image file (JPG, PNG, WebP).",
+                needInput: "Enter a prompt or attach an image!",
+                cancel: "Cancel",
+                send: "Send",
+                close: "Close",
+                resetTitle: "Collapse chat",
+                handoffTitle: "Send this photo to the main bot chat",
+                handoffCopied: "Your prompt has been copied to the clipboard — just paste it as the photo caption in the bot chat.",
+                handoffCopyFail: "Copy the text below manually and send it with the photo in the main bot chat.",
+                handoffBtn: "↩ Close & go to bot chat",
+                handoffToast: "Prompt copied! Send the photo in the bot chat.",
+                handoffBrowserToast: "Opened in browser — switch to the bot chat in Telegram.",
+                t1_title: "Video Prompt", t1_sub: "⚡ 9:16 + audio for Reels & TikTok",
+                t5_title: "Video Generation", t5_sub: "⚡ clips from text or photo",
+                t2_title: "Image Generation", t2_sub: "⚡ anime art & covers",
+                t3_title: "Text & Photo Translate", t3_sub: "⚡ from image or text",
+                t4_title: "Code & Error Debug", t4_sub: "⚡ fix bugs from screenshot",
+                modals: {
+                    video_prompt: {
+                        icon: "🎬",
+                        title: "Video Prompt (9:16)",
+                        desc: "Describe a scene to get a prompt right here. With a reference frame, the prompt copies for the main bot chat.",
+                        placeholder: "Example: a girl standing in the rain, sudden lightning flash, 10s...",
+                        upload: "Attach reference frame (send in bot chat)",
+                        prefix: "Write a detailed English prompt for a 10s vertical 9:16 video with audio: ",
+                        prefixRef: "Analyze the style, lighting, character, and scene in the attached frame and write a detailed English prompt for a 10s 9:16 video with audio. ",
+                        onlyRef: "Identify the style, setting, and details in the attached frame and write a detailed English prompt for a 10s vertical 9:16 video with audio."
+                    },
+                    generate_video: {
+                        icon: "🎥",
+                        title: "Video Generation",
+                        desc: "Describe a scene for a storyboard prompt here. With a starting frame, the prompt copies for the main bot chat.",
+                        placeholder: "Example: neon night city, rain falling, hero turns to camera, 10s...",
+                        upload: "Attach starting frame (send in bot chat)",
+                        prefix: "Prepare a detailed storyboard and generation prompt for a 10s vertical 9:16 video with audio and camera motion: ",
+                        prefixRef: "Use the style, character, and scene from the attached frame and prepare a detailed generation prompt for a 10s 9:16 video with audio: ",
+                        onlyRef: "Analyze the attached frame and prepare a detailed generation prompt for a 10s vertical 9:16 video with audio and natural motion."
+                    },
+                    draw_image: {
+                        icon: "🎨",
+                        title: "Image Generation",
+                        desc: "Describe your idea right here. With a reference image, the prompt copies for the main bot chat.",
+                        placeholder: "Example: samurai on a rooftop under neon rain...",
+                        upload: "Attach style reference (send in bot chat)",
+                        prefix: "Create a detailed image generation prompt for: ",
+                        prefixRef: "Analyze the art style, colors, lighting, and composition of the attached reference image (detect the style automatically) and create a detailed image generation prompt for: ",
+                        onlyRef: "Analyze the art style, lighting, colors, and composition of the attached reference image and create a detailed prompt to match that style."
+                    },
+                    translate: {
+                        icon: "🌐",
+                        title: "Text & Photo Translate",
+                        desc: "Text translates right here. For photos, the prompt copies so you can send it to the main bot chat.",
+                        placeholder: "Paste text to translate (or just attach an image)...",
+                        upload: "Attach photo with text (send in bot chat)",
+                        prefix: "Translate this text into English: ",
+                        prefixRef: "Translate the text in the attached image into English. Note: ",
+                        onlyRef: "Extract and translate all text from the attached image into English."
+                    },
+                    code_debug: {
+                        icon: "💻",
+                        title: "Code & Error Debug",
+                        desc: "Paste code or error text right here. For screenshots, the prompt copies for the main bot chat.",
+                        placeholder: "Paste code or describe the bug...",
+                        upload: "Attach code/error screenshot (send in bot chat)",
+                        prefix: "Find the bug in this code and explain simply how to fix it: ",
+                        prefixRef: "Analyze the code/error in the attached screenshot and explain simply how to fix it. Details: ",
+                        onlyRef: "Find the error in the attached code/log screenshot and explain simply how to fix it."
+                    }
+                },
+                proModal: {
+                    title: "Anet Pro Plans",
+                    sub: "Choose a Telegram Stars tier — features and models can be expanded anytime.",
+                    hint: "After selecting, the command is copied — send it in the main bot chat to activate.",
+                    chooseBtn: "Select",
+                    popular: "Popular",
+                    plans: [
+                        {
+                            stars: 200,
+                            name: "Starter",
+                            features: [
+                                "Access to Perplexity Pro",
+                                "Higher message & photo limits",
+                                "Priority chat responses"
+                            ]
+                        },
+                        {
+                            stars: 500,
+                            name: "Creator",
+                            popular: true,
+                            features: [
+                                "Everything in Starter",
+                                "Advanced coding & prompt models",
+                                "More image & reference generations"
+                            ]
+                        },
+                        {
+                            stars: 1000,
+                            name: "Ultra",
+                            features: [
+                                "Full flagship multimodal pack",
+                                "Unlimited standard requests",
+                                "Top speed & early access to features"
+                            ]
+                        }
+                    ],
+                    selectedMsg: (name, stars) => `⚡ Selected ${name} (${stars} ⭐). Command /pro ${stars} copied — send it in the main bot chat to activate!`,
+                    toastCopied: (stars) => `Copied: /pro ${stars}`
+                }
+            }
+        };
+
+        // Зелёный фон с цифрами
+        (function initMatrix() {
+            const canvas = document.getElementById("matrixCanvas");
+            const ctx = canvas.getContext("2d");
+            const chars = "0123456789";
+            const fontSize = 14;
+            let columns = 0;
+            let drops = [];
+            let lastFrame = 0;
+
+            function resize() {
+                const w = Math.min(window.innerWidth, 480);
+                const h = window.innerHeight;
+                canvas.width = w;
+                canvas.height = h;
+                columns = Math.ceil(w / fontSize);
+                drops = Array.from({ length: columns }, () => Math.random() * -40);
+            }
+
+            function draw(ts) {
+                requestAnimationFrame(draw);
+                if (ts - lastFrame < 58) return;
+                lastFrame = ts;
+
+                ctx.fillStyle = "rgba(4, 15, 9, 0.16)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.font = `600 ${fontSize}px monospace`;
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    const x = i * fontSize;
+                    const y = drops[i] * fontSize;
+
+                    ctx.fillStyle = Math.random() > 0.88 ? "#a7f3d0" : (Math.random() > 0.45 ? "#22c55e" : "#059669");
+                    ctx.fillText(text, x, y);
+
+                    if (y > canvas.height && Math.random() > 0.965) {
+                        drops[i] = 0;
+                    }
+                    drops[i] += 0.72;
+                }
+            }
+
+            resize();
+            window.addEventListener("resize", resize);
+            requestAnimationFrame(draw);
+        })();
+
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            el.innerText = msg;
+            el.classList.add("show");
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+        }
+
+        // Надёжное копирование в буфер (работает и в Telegram WebView)
+        async function copyToClipboard(text) {
+            if (!text) return false;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                }
+            } catch (e) {}
+            try {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.left = "-9999px";
+                ta.style.top = "-9999px";
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand("copy");
+                document.body.removeChild(ta);
+                return ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // Закрытие мини-приложения и возврат в основной чат бота
+        function closeToBotChat() {
+            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.close === "function") {
+                window.Telegram.WebApp.close();
+            } else {
+                showToast(texts[currentLang].handoffBrowserToast);
+            }
+        }
+
+        function applyLang() {
+            const d = texts[currentLang];
+            document.documentElement.lang = currentLang === "ua" ? "uk" : currentLang;
+            document.getElementById("greetingText").innerText = d.greet;
+            document.getElementById("proBtn").innerText = d.pro;
+            document.getElementById("resetChatBtn").title = d.resetTitle;
+            document.getElementById("msgInput").placeholder = attachedPhoto ? d.photoAttachedPlaceholder : d.placeholder;
+            document.getElementById("t1_title").innerText = d.t1_title;
+            document.getElementById("t1_sub").innerText = d.t1_sub;
+            document.getElementById("t5_title").innerText = d.t5_title;
+            document.getElementById("t5_sub").innerText = d.t5_sub;
+            document.getElementById("t2_title").innerText = d.t2_title;
+            document.getElementById("t2_sub").innerText = d.t2_sub;
+            document.getElementById("t3_title").innerText = d.t3_title;
+            document.getElementById("t3_sub").innerText = d.t3_sub;
+            document.getElementById("t4_title").innerText = d.t4_title;
+            document.getElementById("t4_sub").innerText = d.t4_sub;
+            document.getElementById("langBtn").innerText = currentLang.toUpperCase();
+            document.getElementById("modalCancelBtn").innerText = d.cancel;
+            document.getElementById("modalSubmitBtn").innerText = d.send;
+            document.getElementById("proCloseBtn").innerText = d.close;
+
+            if (activeAction) syncActionModalTexts();
+            if (document.getElementById("proModal").classList.contains("open")) renderProModal();
+        }
+
+        function switchLang() {
+            if (currentLang === "ru") currentLang = "ua";
+            else if (currentLang === "ua") currentLang = "en";
+            else currentLang = "ru";
+            applyLang();
+        }
+
+        function onModelChange() {
+            const sel = document.getElementById("modelSelect");
+            if (sel.value.startsWith("pro_")) {
+                sel.value = lastFreeModel;
+                buyPro();
+            } else {
+                lastFreeModel = sel.value;
+            }
+        }
+
+        function renderProModal() {
+            const p = texts[currentLang].proModal;
+            document.getElementById("proModalTitle").innerText = p.title;
+            document.getElementById("proModalSub").innerText = p.sub;
+            document.getElementById("proModalHint").innerText = p.hint;
+
+            const container = document.getElementById("proPlansList");
+            container.innerHTML = "";
+
+            p.plans.forEach((plan) => {
+                const card = document.createElement("div");
+                card.className = "plan-card" + (plan.popular ? " popular" : "");
+
+                const top = document.createElement("div");
+                top.className = "plan-top";
+
+                const nameDiv = document.createElement("div");
+                nameDiv.className = "plan-name";
+                nameDiv.innerText = plan.name;
+                if (plan.popular) {
+                    const badge = document.createElement("span");
+                    badge.className = "plan-badge";
+                    badge.innerText = p.popular;
+                    nameDiv.appendChild(badge);
+                }
+
+                const priceDiv = document.createElement("div");
+                priceDiv.className = "plan-price";
+                priceDiv.innerText = `${plan.stars} ⭐`;
+
+                top.appendChild(nameDiv);
+                top.appendChild(priceDiv);
+
+                const ul = document.createElement("ul");
+                ul.className = "plan-list";
+                plan.features.forEach((f) => {
+                    const li = document.createElement("li");
+                    li.innerText = `• ${f}`;
+                    ul.appendChild(li);
+                });
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "plan-btn";
+                btn.innerText = `${p.chooseBtn} — ${plan.stars} ⭐`;
+                btn.onclick = () => selectProPlan(plan.name, plan.stars);
+
+                card.appendChild(top);
+                card.appendChild(ul);
+                card.appendChild(btn);
+                container.appendChild(card);
+            });
+        }
+
+        function buyPro() {
+            renderProModal();
+            document.getElementById("proModal").classList.add("open");
+        }
+
+        function closeProModal() {
+            document.getElementById("proModal").classList.remove("open");
+        }
+
+        function selectProPlan(name, stars) {
+            const p = texts[currentLang].proModal;
+            const cmd = `/pro ${stars}`;
+            copyToClipboard(cmd);
+            closeProModal();
+            addBubble("bot", p.selectedMsg(name, stars));
+            showToast(p.toastCopied(stars));
+        }
+
+        function syncActionModalTexts() {
+            const m = texts[currentLang].modals[activeAction];
+            document.getElementById("modalIcon").innerText = m.icon;
+            document.getElementById("modalTitle").innerText = m.title;
+            document.getElementById("modalDesc").innerText = m.desc;
+            document.getElementById("modalPromptInput").placeholder = m.placeholder;
+            document.getElementById("modalUploadText").innerText = m.upload;
+        }
+
+        function openActionModal(task) {
+            activeAction = task;
+            syncActionModalTexts();
+            document.getElementById("actionModal").classList.add("open");
+            setTimeout(() => document.getElementById("modalPromptInput").focus(), 120);
+        }
+
+        function closeActionModal() {
+            document.getElementById("actionModal").classList.remove("open");
+            activeAction = null;
+        }
+
+        function handleOverlayClick(e, modalId) {
+            if (e.target.id === modalId) {
+                if (modalId === "actionModal") closeActionModal();
+                if (modalId === "proModal") closeProModal();
+            }
+        }
+
+        function showHome() {
+            document.body.classList.remove("chat-active");
+        }
+
+        function triggerFilePick(inputId) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            input.click();
+        }
+
+        function compressImageFile(file, maxSide = 720, quality = 0.78) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onerror = () => resolve(null);
+                reader.onload = function (ev) {
+                    const rawData = ev.target.result;
+                    if (!file.size || file.size < 160 * 1024) {
+                        resolve(rawData);
+                        return;
+                    }
+                    const img = new Image();
+                    img.onerror = () => resolve(rawData);
+                    img.onload = function () {
+                        try {
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxSide || h > maxSide) {
+                                if (w >= h) {
+                                    h = Math.round((h * maxSide) / w);
+                                    w = maxSide;
+                                } else {
+                                    w = Math.round((w * maxSide) / h);
+                                    h = maxSide;
+                                }
+                            }
+                            const canvas = document.createElement("canvas");
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext("2d");
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL("image/jpeg", quality));
+                        } catch (err) {
+                            resolve(rawData);
+                        }
+                    };
+                    img.src = rawData;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updatePhotoUI(target, statusText) {
+            const d = texts[currentLang];
+            if (target === "chat") {
+                const bar = document.getElementById("chatPhotoPreview");
+                const img = document.getElementById("chatPreviewImg");
+                const nameEl = document.getElementById("chatPreviewName");
+                const btn = document.getElementById("attachBtn");
+                const sendBtn = document.getElementById("sendBtn");
+
+                if (attachedPhoto) {
+                    img.src = attachedPhoto;
+                    nameEl.innerText = statusText || d.photoReady;
+                    bar.classList.add("visible");
+                    btn.classList.add("has-photo");
+                    document.getElementById("msgInput").placeholder = d.photoAttachedPlaceholder;
+                } else {
+                    bar.classList.remove("visible");
+                    img.src = "";
+                    nameEl.innerText = "";
+                    btn.classList.remove("has-photo");
+                    document.getElementById("msgInput").placeholder = d.placeholder;
+                }
+                sendBtn.disabled = isCompressing.chat;
+            } else {
+                const bar = document.getElementById("modalPhotoPreview");
+                const img = document.getElementById("modalPreviewImg");
+                const nameEl = document.getElementById("modalPreviewName");
+                const submitBtn = document.getElementById("modalSubmitBtn");
+
+                if (attachedModalPhoto) {
+                    img.src = attachedModalPhoto;
+                    nameEl.innerText = statusText || d.photoReady;
+                    bar.classList.add("visible");
+                } else {
+                    bar.classList.remove("visible");
+                    img.src = "";
+                    nameEl.innerText = "";
+                }
+                submitBtn.disabled = isCompressing.modal;
+            }
+        }
+
+        async function onPhotoSelect(e, target) {
+            const inputEl = e.target;
+            const file = inputEl.files && inputEl.files[0];
+            inputEl.value = "";
+            if (!file) return;
+
+            if (file.type && !file.type.startsWith("image/")) {
+                showToast(texts[currentLang].notImage);
+                return;
+            }
+
+            isCompressing[target] = true;
+            if (target === "chat") {
+                document.getElementById("chatPreviewName").innerText = texts[currentLang].photoCompressing;
+                document.getElementById("chatPhotoPreview").classList.add("visible");
+                document.getElementById("sendBtn").disabled = true;
+            } else {
+                document.getElementById("modalPreviewName").innerText = texts[currentLang].photoCompressing;
+                document.getElementById("modalPhotoPreview").classList.add("visible");
+                document.getElementById("modalSubmitBtn").disabled = true;
+            }
+
+            const dataUrl = await compressImageFile(file);
+            isCompressing[target] = false;
+
+            if (!dataUrl) {
+                clearPhoto(target);
+                showToast(texts[currentLang].notImage);
+                return;
+            }
+
+            if (target === "chat") {
+                attachedPhoto = dataUrl;
+            } else {
+                attachedModalPhoto = dataUrl;
+            }
+            updatePhotoUI(target, file.name || texts[currentLang].photoReady);
+        }
+
+        function clearPhoto(target) {
+            if (target === "chat") {
+                attachedPhoto = null;
+                document.getElementById("photoInput").value = "";
+            } else {
+                attachedModalPhoto = null;
+                document.getElementById("modalPhotoInput").value = "";
+            }
+            isCompressing[target] = false;
+            updatePhotoUI(target);
+        }
+
+        function addBubble(who, text, imgUrl) {
+            document.body.classList.add("chat-active");
+            const chat = document.getElementById("chatArea");
+
+            const box = document.createElement("div");
+            box.className = "bubble " + (who === "user" ? "user" : "bot");
+
+            if (imgUrl) {
+                const img = document.createElement("img");
+                img.src = imgUrl;
+                box.appendChild(img);
+            }
+
+            const span = document.createElement("span");
+            span.innerText = text;
+            box.appendChild(span);
+
+            chat.appendChild(box);
+            chat.scrollTop = chat.scrollHeight;
+            return span;
+        }
+
+        // Вариант 1: при наличии фото не бьёмся в 404, копируем запрос и отправляем в основной чат бота
+        async function handlePhotoHandoff(promptText, photoToSend, displayText) {
+            const d = texts[currentLang];
+            addBubble("user", displayText || promptText || "📷 Фото", photoToSend);
+
+            const copied = await copyToClipboard(promptText);
+            showToast(d.handoffToast);
+
+            document.body.classList.add("chat-active");
+            const chat = document.getElementById("chatArea");
+
+            const box = document.createElement("div");
+            box.className = "bubble bot handoff-box";
+
+            const titleEl = document.createElement("div");
+            titleEl.style.fontWeight = "700";
+            titleEl.innerText = `📷 ${d.handoffTitle}`;
+            box.appendChild(titleEl);
+
+            const noteEl = document.createElement("div");
+            noteEl.style.fontSize = "12.5px";
+            noteEl.style.color = "#d1fae5";
+            noteEl.innerText = copied ? d.handoffCopied : d.handoffCopyFail;
+            box.appendChild(noteEl);
+
+            if (promptText) {
+                const promptEl = document.createElement("div");
+                promptEl.className = "handoff-prompt";
+                promptEl.innerText = promptText;
+                box.appendChild(promptEl);
+            }
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "handoff-btn";
+            btn.innerText = d.handoffBtn;
+            btn.onclick = closeToBotChat;
+            box.appendChild(btn);
+
+            chat.appendChild(box);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // Только текстовые запросы уходят в /api/chat на Render
+        async function dispatchChat(promptText, displayText) {
+            const d = texts[currentLang];
+            const model = document.getElementById("modelSelect").value;
+
+            addBubble("user", displayText || promptText);
+            const botSpan = addBubble("bot", d.thinking);
+            const chat = document.getElementById("chatArea");
+
+            try {
+                const res = await fetch(`${RENDER_URL}/api/chat`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        text: promptText,
+                        image: null,
+                        model: model,
+                        lang: currentLang
+                    })
+                });
+
+                if (!res.ok) {
+                    let errMsg = `${d.netError} (HTTP ${res.status})`;
+                    try {
+                        const errData = await res.json();
+                        if (errData && (errData.reply || errData.error)) {
+                            errMsg = errData.reply || errData.error;
+                        }
+                    } catch (e) {}
+                    botSpan.innerText = errMsg;
+                    chat.scrollTop = chat.scrollHeight;
+                    return;
+                }
+
+                const data = await res.json();
+                botSpan.innerText = data.reply || d.emptyReply;
+            } catch (err) {
+                botSpan.innerText = d.netError;
+            }
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function submitActionModal() {
+            if (!activeAction || isCompressing.modal) return;
+            const d = texts[currentLang];
+            const m = d.modals[activeAction];
+            const rawText = document.getElementById("modalPromptInput").value.trim();
+            const photo = attachedModalPhoto;
+
+            if (!rawText && !photo) {
+                showToast(d.needInput);
+                document.getElementById("modalPromptInput").focus();
+                return;
+            }
+
+            let finalPrompt = "";
+            if (photo && rawText) finalPrompt = m.prefixRef + rawText;
+            else if (photo && !rawText) finalPrompt = m.onlyRef;
+            else finalPrompt = m.prefix + rawText;
+
+            const userVisible = `${m.icon} ${rawText || m.title}`;
+
+            document.getElementById("modalPromptInput").value = "";
+            clearPhoto("modal");
+            closeActionModal();
+
+            if (photo) {
+                handlePhotoHandoff(finalPrompt, photo, userVisible);
+            } else {
+                dispatchChat(finalPrompt, userVisible);
+            }
+        }
+
+        function sendMsg() {
+            if (isCompressing.chat) return;
+            const input = document.getElementById("msgInput");
+            const text = input.value.trim();
+            if (!text && !attachedPhoto) return;
+
+            const photoToSend = attachedPhoto;
+            input.value = "";
+            clearPhoto("chat");
+
+            if (photoToSend) {
+                const defaultPrompt = text || "Опиши, что на картинке.";
+                handlePhotoHandoff(defaultPrompt, photoToSend, text || "📷 Фото");
+            } else {
+                dispatchChat(text, text);
+            }
+        }
+
+        function openInBrowser() {
+            const url = window.location.href;
+            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) {
+                window.Telegram.WebApp.openLink(url);
+            } else {
+                window.open(url, "_blank");
+            }
+        }
+
+        applyLang();
+    </script>
 </body>
 </html>
